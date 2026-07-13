@@ -1,0 +1,1477 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>颜色科学与照明实验室</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --c-bg: #0a0e1a;
+      --c-surface: #111827;
+      --c-card: #1a2235;
+      --c-border: rgba(255,255,255,0.08);
+      --c-border-hover: rgba(99,179,237,0.5);
+      --c-text: #e8edf5;
+      --c-muted: #8b9ab4;
+      --c-accent: #63b3ed;
+      --c-accent2: #f6ad55;
+      --c-accent3: #68d391;
+      --c-accent4: #fc8181;
+      --c-purple: #9f7aea;
+      --font: 'Segoe UI', 'Microsoft YaHei', 'PingFang SC', sans-serif;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: var(--font);
+      background: var(--c-bg);
+      color: var(--c-text);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ===== Navigation ===== */
+    nav {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      background: rgba(10,14,26,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--c-border);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .nav-logo {
+      font-size: 16px; font-weight: 600; color: var(--c-accent);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .nav-logo .logo-icon {
+      width: 32px; height: 32px;
+    }
+    .nav-links { display: flex; gap: 2rem; list-style: none; }
+    .nav-links a {
+      color: var(--c-muted); text-decoration: none; font-size: 14px;
+      transition: color 0.2s;
+    }
+    .nav-links a:hover { color: var(--c-accent); }
+
+    /* ===== Hero ===== */
+    .hero {
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      position: relative; overflow: hidden;
+      padding: 80px 2rem 4rem;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; pointer-events: none;
+    }
+    /* Spectrum bar decoration */
+    .spectrum-bar {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 4px;
+      background: linear-gradient(90deg,
+        #8b5cf6, #3b82f6, #06b6d4, #10b981,
+        #f59e0b, #ef4444, #ec4899);
+    }
+    /* Light cone effects */
+    .light-cone {
+      position: absolute;
+      border-radius: 50%;
+      opacity: 0.04;
+      animation: pulse 6s ease-in-out infinite;
+    }
+    .lc1 { width: 600px; height: 600px; background: #63b3ed; top: -200px; left: -100px; animation-delay: 0s; }
+    .lc2 { width: 400px; height: 400px; background: #9f7aea; top: 100px; right: -50px; animation-delay: 2s; }
+    .lc3 { width: 300px; height: 300px; background: #f6ad55; bottom: 50px; left: 30%; animation-delay: 4s; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); opacity: 0.04; } 50% { transform: scale(1.1); opacity: 0.07; } }
+    /* Grid lines */
+    .grid-lines {
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(rgba(99,179,237,0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(99,179,237,0.03) 1px, transparent 1px);
+      background-size: 60px 60px;
+    }
+
+    .hero-content { position: relative; text-align: center; max-width: 800px; }
+    .hero-badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: rgba(99,179,237,0.1);
+      border: 1px solid rgba(99,179,237,0.25);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 13px; color: var(--c-accent);
+      margin-bottom: 1.5rem;
+    }
+    .hero h1 {
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      font-weight: 700;
+      line-height: 1.2;
+      margin-bottom: 1rem;
+      background: linear-gradient(135deg, #e8edf5 40%, #63b3ed 100%);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub {
+      font-size: 16px; color: var(--c-muted); max-width: 560px; margin: 0 auto 2.5rem;
+    }
+    .hero-stats {
+      display: flex; justify-content: center; gap: 3rem; flex-wrap: wrap;
+    }
+    .hero-stat { text-align: center; }
+    .hero-stat .num { font-size: 2rem; font-weight: 700; color: var(--c-accent); }
+    .hero-stat .label { font-size: 13px; color: var(--c-muted); margin-top: 2px; }
+
+    /* ===== Sections ===== */
+    section { padding: 5rem 2rem; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    .section-header { text-align: center; margin-bottom: 3rem; }
+    .section-label {
+      font-size: 12px; letter-spacing: 0.15em; text-transform: uppercase;
+      color: var(--c-accent); margin-bottom: 0.75rem;
+    }
+    .section-title { font-size: 1.9rem; font-weight: 700; }
+    .section-desc { color: var(--c-muted); margin-top: 0.75rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+
+    /* ===== Research Directions ===== */
+    .research-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .research-card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      transition: border-color 0.25s, transform 0.25s;
+      cursor: default;
+    }
+    .research-card:hover {
+      border-color: var(--c-border-hover);
+      transform: translateY(-4px);
+    }
+    .research-icon {
+      width: 46px; height: 46px; border-radius: 12px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 22px; margin-bottom: 1rem;
+    }
+    .research-card h3 { font-size: 15px; font-weight: 600; margin-bottom: 0.5rem; }
+    .research-card p { font-size: 13px; color: var(--c-muted); line-height: 1.7; }
+    .tag {
+      display: inline-block; margin-top: 0.75rem;
+      padding: 3px 10px; border-radius: 20px; font-size: 11px;
+      background: rgba(99,179,237,0.1); color: var(--c-accent);
+      border: 1px solid rgba(99,179,237,0.2);
+    }
+
+    /* ===== Team Members ===== */
+    .team-section {
+      background:
+        linear-gradient(180deg, rgba(99,179,237,0.04), rgba(17,24,39,0) 36%),
+        var(--c-surface);
+    }
+    .team-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 1.1rem;
+      align-items: stretch;
+    }
+    .member-card {
+      position: relative;
+      overflow: hidden;
+      min-height: 420px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background:
+        linear-gradient(180deg, rgba(255,255,255,0.055), rgba(255,255,255,0.018)),
+        var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 8px;
+      padding: 1.35rem 1rem 1.1rem;
+      text-align: center;
+      box-shadow: 0 16px 34px rgba(0,0,0,0.14);
+      transition: border-color 0.25s, box-shadow 0.25s, transform 0.25s;
+    }
+    .member-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 3px;
+      background: linear-gradient(90deg, #63b3ed, #68d391, #f6ad55, #fc8181);
+      opacity: 0.65;
+    }
+    .member-card:hover {
+      border-color: var(--c-border-hover);
+      box-shadow: 0 20px 44px rgba(0,0,0,0.22);
+      transform: translateY(-4px);
+    }
+    .member-avatar {
+      width: 96px; height: 96px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      margin: 0 auto 1rem;
+      overflow: hidden;
+      position: relative;
+      background: #0a0e1a;
+      border: 3px solid rgba(255,255,255,0.14);
+      box-shadow: 0 10px 24px rgba(0,0,0,0.24);
+    }
+    .member-avatar img {
+      width: 100%; height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .member-avatar::after {
+      content: '';
+      position: absolute; inset: -7px;
+      border-radius: 50%;
+      border: 1px solid rgba(99,179,237,0.18);
+    }
+    .member-card.pi { border-color: rgba(99,179,237,0.34); }
+    .member-card.pi .member-avatar {
+      width: 104px; height: 104px;
+      border-color: rgba(99,179,237,0.45);
+    }
+    .member-card.pi .member-avatar::after { border-color: var(--c-accent); }
+    .member-name { font-size: 16px; font-weight: 650; line-height: 1.35; margin-bottom: 4px; }
+    .member-role { font-size: 12px; color: #b5c1d6; margin-bottom: 0.75rem; }
+    .member-summary {
+      width: 100%;
+      color: #aebbd0;
+      font-size: 12px;
+      line-height: 1.65;
+      text-align: left;
+      margin: 0 0 0.85rem;
+    }
+    .member-tags {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 5px;
+      margin-top: auto;
+      padding-top: 0.15rem;
+    }
+    .member-tag {
+      padding: 2px 8px; border-radius: 999px; font-size: 11px;
+      background: rgba(99,179,237,0.1); color: #b9ddff;
+      border: 1px solid rgba(99,179,237,0.18);
+      line-height: 1.5;
+    }
+    .member-card:nth-child(4n+2) .member-tag {
+      background: rgba(159,122,234,0.12); color: #d6c4ff;
+      border-color: rgba(159,122,234,0.22);
+    }
+    .member-card:nth-child(4n+3) .member-tag {
+      background: rgba(104,211,145,0.1); color: #baf3cf;
+      border-color: rgba(104,211,145,0.2);
+    }
+    .member-card:nth-child(4n+4) .member-tag {
+      background: rgba(246,173,85,0.11); color: #ffd7a0;
+      border-color: rgba(246,173,85,0.22);
+    }
+    .member-card.pi .member-tag,
+    .member-card.mentor .member-tag {
+      background: rgba(99,179,237,0.1); color: #b9ddff;
+      border-color: rgba(99,179,237,0.18);
+    }
+    .pi-badge {
+      display: inline-block; padding: 2px 9px; border-radius: 20px;
+      font-size: 11px; background: rgba(99,179,237,0.12);
+      color: var(--c-accent); border: 1px solid rgba(99,179,237,0.2);
+      margin-bottom: 0.5rem;
+    }
+    @media (max-width: 560px) {
+      .team-section .section-desc { max-width: 350px; }
+      .team-grid {
+        grid-template-columns: 1fr;
+        max-width: 350px;
+        margin: 0 auto;
+      }
+      .member-card { min-height: 0; }
+      .member-avatar { width: 92px; height: 92px; }
+      .member-card.pi .member-avatar { width: 100px; height: 100px; }
+    }
+
+    /* ===== Publications ===== */
+    .pub-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .pub-stat {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+    }
+    .pub-stat-num {
+      display: block;
+      font-size: 2rem;
+      line-height: 1;
+      font-weight: 700;
+      color: var(--c-accent);
+      margin-bottom: 0.55rem;
+    }
+    .pub-stat-label {
+      display: block;
+      color: var(--c-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .pub-block { margin-top: 2.75rem; }
+    .pub-block-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding-bottom: 0.85rem;
+      margin-bottom: 1.25rem;
+      border-bottom: 1px solid var(--c-border);
+    }
+    .pub-block-head h3 {
+      font-size: 1.05rem;
+      font-weight: 650;
+    }
+    .pub-block-head span {
+      color: var(--c-accent2);
+      font-size: 12px;
+      border: 1px solid rgba(246,173,85,0.22);
+      background: rgba(246,173,85,0.1);
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }
+    .pub-timeline {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+    .pub-year-block {
+      display: grid;
+      grid-template-columns: 88px minmax(0, 1fr);
+      gap: 1rem;
+      align-items: start;
+    }
+    .pub-year-label {
+      border-left: 3px solid var(--c-accent2);
+      padding-left: 0.75rem;
+    }
+    .pub-year-label span {
+      display: block;
+      color: var(--c-accent2);
+      font-size: 1.15rem;
+      font-weight: 700;
+      line-height: 1.2;
+    }
+    .pub-year-label small {
+      color: var(--c-muted);
+      font-size: 11px;
+    }
+    .pub-list { display: flex; flex-direction: column; gap: 0.9rem; }
+    .pub-item {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-left: 3px solid var(--c-accent);
+      border-radius: 10px;
+      padding: 1.15rem 1.35rem;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .pub-item:hover {
+      border-left-color: var(--c-accent2);
+      border-color: rgba(99,179,237,0.25);
+      transform: translateY(-2px);
+    }
+    .pub-meta {
+      display: flex;
+      gap: 0.55rem;
+      align-items: center;
+      margin-bottom: 0.55rem;
+      flex-wrap: wrap;
+    }
+    .pub-year,
+    .pub-type,
+    .pub-index {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      line-height: 1.55;
+    }
+    .pub-year {
+      color: var(--c-accent2);
+      background: rgba(246,173,85,0.1);
+      border: 1px solid rgba(246,173,85,0.2);
+    }
+    .pub-type {
+      color: var(--c-accent);
+      background: rgba(99,179,237,0.1);
+      border: 1px solid rgba(99,179,237,0.2);
+    }
+    .pub-index {
+      color: var(--c-accent3);
+      background: rgba(104,211,145,0.1);
+      border: 1px solid rgba(104,211,145,0.2);
+    }
+    .pub-citation {
+      color: var(--c-text);
+      font-size: 13px;
+      line-height: 1.75;
+      overflow-wrap: anywhere;
+    }
+    .pub-citation strong {
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    @media (max-width: 700px) {
+      .pub-year-block { grid-template-columns: 1fr; gap: 0.75rem; }
+      .pub-year-label {
+        display: flex;
+        align-items: baseline;
+        gap: 0.5rem;
+      }
+      .pub-year-label small { font-size: 12px; }
+      .pub-item { padding: 1rem; }
+    }
+
+    /* ===== Equipment ===== */
+    .equip-section { background: var(--c-surface); }
+    .equip-overview {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 1rem;
+      margin-bottom: 2.5rem;
+    }
+    .equip-stat {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      padding: 1.15rem 1.25rem;
+    }
+    .equip-stat-num {
+      display: block;
+      font-size: 1.85rem;
+      line-height: 1;
+      font-weight: 700;
+      color: var(--c-accent);
+      margin-bottom: 0.55rem;
+    }
+    .equip-stat-label {
+      display: block;
+      color: var(--c-muted);
+      font-size: 12px;
+      line-height: 1.5;
+    }
+    .equip-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 1.25rem;
+    }
+    .equip-card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 10px;
+      overflow: hidden;
+      transition: border-color 0.25s, transform 0.25s;
+    }
+    .equip-card:hover {
+      border-color: var(--c-border-hover);
+      transform: translateY(-3px);
+    }
+    .equip-card img {
+      display: block;
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      background: #0f172a;
+    }
+    .equip-card.featured {
+      grid-column: span 2;
+    }
+    .equip-card.featured img {
+      aspect-ratio: 21 / 9;
+    }
+    .equip-content {
+      padding: 1.15rem 1.25rem 1.3rem;
+    }
+    .equip-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.65rem;
+    }
+    .equip-meta span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--c-accent);
+      background: rgba(99,179,237,0.1);
+      border: 1px solid rgba(99,179,237,0.2);
+      border-radius: 999px;
+      padding: 2px 8px;
+      line-height: 1.5;
+    }
+    .equip-card h3 {
+      font-size: 15px;
+      line-height: 1.45;
+      font-weight: 650;
+      margin-bottom: 0.45rem;
+      overflow-wrap: anywhere;
+    }
+    .equip-card p {
+      font-size: 12px;
+      color: var(--c-muted);
+      line-height: 1.7;
+      overflow-wrap: anywhere;
+    }
+    @media (max-width: 760px) {
+      .equip-card.featured { grid-column: span 1; }
+      .equip-card.featured img,
+      .equip-card img { aspect-ratio: 4 / 3; }
+    }
+
+    /* ===== Contact ===== */
+    .contact-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+      gap: 1.25rem;
+    }
+    .contact-card {
+      background: var(--c-card);
+      border: 1px solid var(--c-border);
+      border-radius: 14px;
+      padding: 1.75rem;
+      display: flex; gap: 1rem; align-items: flex-start;
+    }
+    .contact-icon {
+      width: 42px; height: 42px; border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 20px; flex-shrink: 0;
+    }
+    .contact-card h4 { font-size: 13px; font-weight: 600; margin-bottom: 4px; color: var(--c-muted); }
+    .contact-card p { font-size: 14px; color: var(--c-text); }
+
+    /* ===== Footer ===== */
+    footer {
+      border-top: 1px solid var(--c-border);
+      padding: 2rem;
+      text-align: center;
+      font-size: 13px;
+      color: var(--c-muted);
+    }
+    footer .spectrum-footer {
+      height: 3px;
+      background: linear-gradient(90deg,
+        #8b5cf6, #3b82f6, #06b6d4, #10b981,
+        #f59e0b, #ef4444, #ec4899);
+      margin-bottom: 1.5rem;
+      border-radius: 2px;
+    }
+
+    /* ===== Divider ===== */
+    .wave-divider {
+      height: 2px;
+      background: linear-gradient(90deg, transparent, var(--c-border), transparent);
+      margin: 0;
+    }
+
+    /* ===== Responsive ===== */
+    @media (max-width: 600px) {
+      .nav-links { display: none; }
+      .hero-stats { gap: 2rem; }
+      section { padding: 3.5rem 1.25rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Navigation -->
+<nav>
+  <div class="nav-logo">
+    <svg class="logo-icon" viewBox="0 0 32 32" fill="none">
+      <!-- Spectrum / prism icon -->
+      <path d="M4 24 L16 6 L28 24" stroke="#63b3ed" stroke-width="1.5" fill="none" stroke-linejoin="round"/>
+      <line x1="4" y1="24" x2="28" y2="24" stroke="url(#specLine)" stroke-width="2.5"/>
+      <defs>
+        <linearGradient id="specLine" x1="4" y1="0" x2="28" y2="0" gradientUnits="userSpaceOnUse">
+          <stop offset="0%" stop-color="#8b5cf6"/>
+          <stop offset="25%" stop-color="#3b82f6"/>
+          <stop offset="50%" stop-color="#10b981"/>
+          <stop offset="75%" stop-color="#f59e0b"/>
+          <stop offset="100%" stop-color="#ef4444"/>
+        </linearGradient>
+      </defs>
+    </svg>
+    颜色科学与照明实验室
+  </div>
+  <ul class="nav-links">
+    <li><a href="#research">研究方向</a></li>
+    <li><a href="#team">团队成员</a></li>
+    <li><a href="#publications">科研成果</a></li>
+    <li><a href="#equipment">仪器设备</a></li>
+    <li><a href="#contact">联系我们</a></li>
+  </ul>
+</nav>
+
+<!-- Hero -->
+<div class="hero">
+  <div class="hero-bg">
+    <div class="grid-lines"></div>
+    <div class="light-cone lc1"></div>
+    <div class="light-cone lc2"></div>
+    <div class="light-cone lc3"></div>
+    <div class="spectrum-bar"></div>
+  </div>
+  <div class="hero-content">
+    <div class="hero-badge">
+      <svg width="12" height="12" viewBox="0 0 12 12" fill="currentColor">
+        <circle cx="6" cy="6" r="4"/>
+      </svg>
+      计算机与软件工程学院
+    </div>
+    <h1>颜色科学与<br>照明实验室</h1>
+    <p class="hero-sub">
+      专注于色貌模型、光谱测量与大型空间 LED 照明优化研究，
+      致力于将颜色感知科学与现代照明工程深度融合。
+    </p>
+    <div class="hero-stats">
+      <div class="hero-stat"><div class="num">12+</div><div class="label">在研成员</div></div>
+      <div class="hero-stat"><div class="num">30+</div><div class="label">发表论文</div></div>
+      <div class="hero-stat"><div class="num">5+</div><div class="label">纵向项目</div></div>
+      <div class="hero-stat"><div class="num">10+</div><div class="label">核心设备</div></div>
+    </div>
+  </div>
+</div>
+
+<div class="wave-divider"></div>
+
+<!-- Research Directions -->
+<section id="research">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Research Directions</div>
+      <h2 class="section-title">研究方向</h2>
+      <p class="section-desc">聚焦颜色科学前沿，结合工程应用，推动照明与感知领域的理论与技术创新</p>
+    </div>
+    <div class="research-grid">
+      <div class="research-card">
+        <div class="research-icon" style="background:rgba(99,179,237,0.12);">🎨</div>
+        <h3>色貌模型研究</h3>
+        <p>基于 CAM16 等先进色貌模型，研究人眼在不同观察条件下的颜色感知机制，建立精准的色适应与色貌预测理论。</p>
+        <span class="tag">CAM16 · 色适应</span>
+      </div>
+      <div class="research-card">
+        <div class="research-icon" style="background:rgba(246,173,85,0.12);">💡</div>
+        <h3>LED 照明一致性</h3>
+        <p>针对大型办公空间 LED 阵列，研究色温与亮度一致性的容差标准及评估方法，提升视觉舒适度与能效。</p>
+        <span class="tag" style="background:rgba(246,173,85,0.1);color:#f6ad55;border-color:rgba(246,173,85,0.2);">色温 · 容差</span>
+      </div>
+      <div class="research-card">
+        <div class="research-icon" style="background:rgba(104,211,145,0.12);">🔬</div>
+        <h3>皮肤光谱分析</h3>
+        <p>研究皮肤漫反射光谱的 V 形与 W 形特征，关联黑色素浓度与血氧饱和度等生理参数，构建预测模型。</p>
+        <span class="tag" style="background:rgba(104,211,145,0.1);color:#68d391;border-color:rgba(104,211,145,0.2);">PM模型 · 蒙特卡罗</span>
+      </div>
+      <div class="research-card">
+        <div class="research-icon" style="background:rgba(159,122,234,0.12);">📊</div>
+        <h3>光谱测量与仪器</h3>
+        <p>利用 Konica Minolta CM-2600d 与 X-Rite SP62 等精密分光光度计，开展材料光谱反射率的高精度测量与数据分析。</p>
+        <span class="tag" style="background:rgba(159,122,234,0.1);color:#9f7aea;border-color:rgba(159,122,234,0.2);">分光光度 · 测量</span>
+      </div>
+      <div class="research-card">
+        <div class="research-icon" style="background:rgba(252,129,129,0.12);">🌈</div>
+        <h3>颜色再现与显示</h3>
+        <p>研究不同显示介质的色域特性与颜色再现准确性，探索跨媒体颜色管理技术及主观评估方法。</p>
+        <span class="tag" style="background:rgba(252,129,129,0.1);color:#fc8181;border-color:rgba(252,129,129,0.2);">色域 · 再现</span>
+      </div>
+      <div class="research-card">
+        <div class="research-icon" style="background:rgba(99,179,237,0.12);">🏗️</div>
+        <h3>建筑光环境评估</h3>
+        <p>结合视觉舒适度模型，对室内外建筑光环境进行定量评估，为绿色建筑标准制定提供数据支撑。</p>
+        <span class="tag">眩光 · 舒适度</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider"></div>
+
+<!-- Team Members -->
+<section id="team" class="team-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Team Members</div>
+      <h2 class="section-title">团队成员</h2>
+      <p class="section-desc">汇聚不同研究背景的师生团队，协同攻关颜色科学与照明工程核心问题</p>
+    </div>
+    <div class="team-grid">
+      <div class="member-card mentor">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/li-changjun.jpg" alt="李长军头像"></div>
+        <div class="pi-badge">教授</div>
+        <div class="member-name">李长军</div>
+        <div class="member-role">教授 · 博士生导师</div>
+        <p class="member-summary">从事颜色与视觉科学及多媒体间彩色图像准确再现研究，承担国家自然科学基金和国际合作项目，曾任 CIE 多个专家组主席。</p>
+        <div class="member-tags">
+          <span class="member-tag">颜色与视觉科学</span>
+          <span class="member-tag">彩色图像再现</span>
+          <span class="member-tag">国际照明委员会</span>
+        </div>
+      </div>
+
+      <div class="member-card pi">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/gao-cheng.jpg" alt="高程头像"></div>
+        <div class="pi-badge">导师 / PI</div>
+        <div class="member-name">高程</div>
+        <div class="member-role">副教授 · 硕士生导师</div>
+        <p class="member-summary">主要从事色温计算、中视觉照明、色貌模型等研究，现为 CIE TC1-102 技术委员会成员，主持多项科研项目。</p>
+        <div class="member-tags">
+          <span class="member-tag">色温计算</span>
+          <span class="member-tag">中视觉照明</span>
+          <span class="member-tag">色貌模型</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/zhang-xiaohui.jpg" alt="张肖辉头像"></div>
+        <div class="member-name">张肖辉</div>
+        <div class="member-role">讲师</div>
+        <p class="member-summary">主要从事色温计算、设备特征化等相关研究，参与国家自然科学基金和省部级项目，发表 SCI 检索论文。</p>
+        <div class="member-tags">
+          <span class="member-tag">色温计算</span>
+          <span class="member-tag">设备特征化</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/sun-meng.jpg" alt="孙猛头像"></div>
+        <div class="member-name">孙猛</div>
+        <div class="member-role">2023级研究生</div>
+        <p class="member-summary">围绕皮肤光谱反射率特征分析与光学参数预测，结合实测数据和物理模型开展黑色素、氧饱和度无创反演研究。</p>
+        <div class="member-tags">
+          <span class="member-tag">皮肤光谱</span>
+          <span class="member-tag">光学参数</span>
+          <span class="member-tag">肤色渲染</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/qi-shengbo.jpg" alt="齐圣博头像"></div>
+        <div class="member-name">齐圣博</div>
+        <div class="member-role">2024级研究生</div>
+        <p class="member-summary">主要研究色彩科学与图像处理，关注色差评价模型与色差公式优化，利用神经网络提升复杂颜色样本预测精度。</p>
+        <div class="member-tags">
+          <span class="member-tag">色差评价</span>
+          <span class="member-tag">神经网络</span>
+          <span class="member-tag">色差公式</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/wang-yi.jpg" alt="王怡头像"></div>
+        <div class="member-name">王怡</div>
+        <div class="member-role">2024级研究生</div>
+        <p class="member-summary">关注肤色色差感知评价与肤色模型优化，开展视觉实验、色差公式评价和肤色专用色差模型构建研究。</p>
+        <div class="member-tags">
+          <span class="member-tag">肤色色差</span>
+          <span class="member-tag">视觉实验</span>
+          <span class="member-tag">肤色模型</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/yang-chenxi.jpg" alt="杨晨曦头像"></div>
+        <div class="member-name">杨晨曦</div>
+        <div class="member-role">2024级研究生</div>
+        <p class="member-summary">围绕色温计算、中视觉照明及色貌模型开展研究，关注模型计算精度、视觉适应机制及照明评价应用。</p>
+        <div class="member-tags">
+          <span class="member-tag">色温计算</span>
+          <span class="member-tag">中视觉照明</span>
+          <span class="member-tag">照明评价</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/zhang-siyu.jpg" alt="张思宇头像"></div>
+        <div class="member-name">张思宇</div>
+        <div class="member-role">2025级研究生</div>
+        <p class="member-summary">主要研究颜色外观模型与颜色空间优化，围绕 MCAM2 模型的色调线性和特征色色调角优化开展研究。</p>
+        <div class="member-tags">
+          <span class="member-tag">MCAM2</span>
+          <span class="member-tag">色调线性</span>
+          <span class="member-tag">颜色空间</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/liu-jiatongyue.jpg" alt="刘嘉童悦头像"></div>
+        <div class="member-name">刘嘉童悦</div>
+        <div class="member-role">2025级研究生</div>
+        <p class="member-summary">研究光谱压缩与光谱重建，关注高维光谱低维表示、同色异谱建模和多光源条件下的重建精度优化。</p>
+        <div class="member-tags">
+          <span class="member-tag">光谱压缩</span>
+          <span class="member-tag">光谱重建</span>
+          <span class="member-tag">多光源</span>
+        </div>
+      </div>
+
+      <div class="member-card">
+        <div class="member-avatar"><img loading="lazy" decoding="async" src="assets/team/fang-xiaoting.jpg" alt="方晓婷头像"></div>
+        <div class="member-name">方晓婷</div>
+        <div class="member-role">2025级研究生</div>
+        <p class="member-summary">围绕 MCAM1 和 CIECAM16 框架改进新一代色貌模型，关注色调线性、特征色定位和视觉均匀性。</p>
+        <div class="member-tags">
+          <span class="member-tag">MCAM1</span>
+          <span class="member-tag">CIECAM16</span>
+          <span class="member-tag">视觉均匀性</span>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider"></div>
+
+<!-- Publications -->
+<section id="publications">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Publications</div>
+      <h2 class="section-title">论文成果</h2>
+      <p class="section-desc">聚焦颜色外观模型、光度计量、光谱图像与颜色空间等方向的期刊和会议论文</p>
+    </div>
+
+    <div class="pub-overview">
+      <div class="pub-stat">
+        <span class="pub-stat-num">16</span>
+        <span class="pub-stat-label">第一/通讯作者期刊论文</span>
+      </div>
+      <div class="pub-stat">
+        <span class="pub-stat-num">6</span>
+        <span class="pub-stat-label">会议论文</span>
+      </div>
+      <div class="pub-stat">
+        <span class="pub-stat-num">10</span>
+        <span class="pub-stat-label">合作论文</span>
+      </div>
+      <div class="pub-stat">
+        <span class="pub-stat-num">32</span>
+        <span class="pub-stat-label">收录论文合计</span>
+      </div>
+    </div>
+
+    <div class="pub-block">
+      <div class="pub-block-head">
+        <h3>第一作者 / 通讯作者期刊论文</h3>
+        <span>16 篇</span>
+      </div>
+      <div class="pub-timeline">
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2025</span>
+          <small>3 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2025</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation">Meng Sun, <strong>Cheng Gao</strong>*, Changjun Li. W and V shape features based on measured skin spectral reflectance. Color Research &amp; Application, 2025, 50(1):36-47. WOS:001285372900001.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2025</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Kaida Xiao*, Mike Pointer, Changjun Li. The development of the CIECAM16 and visualization of its domain and range. Color Research &amp; Application, 2025, 50(2):144-160.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2025</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+            </div>
+            <p class="pub-citation">Ling Wang, Changjun Li, Manuel Melgosa, Kaida Xiao, <strong>Cheng Gao</strong>*. Testing colour-difference formulas from LMS colour spaces inspired in CIELAB[J]. Lighting Research &amp; Technology. 2025, 57(4-5):307-319.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2023</span>
+          <small>5 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Ming Ronnier Luo, Michael R. Pointer, Changjun Li*. Evaluation of Color Difference Prediction with CIECAM16 using CIE 2- and 10-degree Observers[J]. Journal of Imaging Science and Technology. 2023, 67(2): 020405, 主办单位：IS&amp;T-SOC IMAGING SCIENCE TECHNOLOGY。SCI检索期刊WOS: 1080975500011。</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation">Yue Li, <strong>Cheng Gao</strong>*, Manuel Melgosa, Changjun Li. Improved Methods for Computing CCT and Duv. LEUKOS. 2023.19(2):165-175, 主办单位：TAYLOR &amp; FRANCIS INC。SCI检索期刊WOS:000828057900001。</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation">吕聪，李长军, 孙红岩, <strong>高程</strong>*. 一种光谱图像压缩和重建的新过渡连接空间：MLabPQR. 光谱学与光谱分析. 2023. 43 (11) :3347-3350. 主办单位：中国光学学会。SCI检索期刊WOS:1095634400004。</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation"><strong>CHENG GAO</strong>, MANUEL MELGOSA, KAIDA XIAO, MICHAEL R. POINTER, AND CHANGJUN LI. Domain and Range of the CIECAM16 Forward Transformation. OPTICS EXPRESS, 2023, 31 (14): 23702-23713. 主办单位：OPTICAL SOC AMER。SCI检索期刊WOS:001035332100004.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation">Ling Wang, Changjun Li, Yang Xu, Manuel Melgosa, Kaida Xiao, and <strong>Cheng Gao</strong>*. Improvements to the CIELUV color space. Color Research &amp; Application, 2023, 48 (6) :689-700. 主办单位：WILEY。SCI检索期刊，本文的检索号：WOS:001019554000001。</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2022</span>
+          <small>3 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">EI</span>
+            </div>
+            <p class="pub-citation"><strong>高程</strong>, 李月, 李长军*. 基于混合多项式法计算光源相关色温及色偏差[J]. 光学学报. 2022, 42(5): 0533003-1- 8. 主办单位：中科院上海光机所, 中国光学学会。EI检索期刊，本文的检索号：20222812340234。</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation">CONG LV, CHANGJUN LI, KAIDA XIAO, AND <strong>CHENG GAO</strong>*. Interim connection space based on colorimetric values for spectral image compression and reproduction. OPTICS EXPRESS, 2022,30(22): 40144-40160. 主办单位：OPTICAL SOC AMER。SCI检索期刊，本文的检索号：000880081800003。</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">中文核心</span>
+            </div>
+            <p class="pub-citation">汪玲, 李长军, 徐杨, <strong>高程</strong>. 基于CIELUV的新均匀颜色空间MLUV的研究（英文）. 29-35. 数字印刷，中文核心期刊。</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2021</span>
+          <small>2 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2021</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Changjun Li*, Keyu Shi, Ming Ronnier Luo, Michael R. Pointer. CAM20u: An extension of CAM16 for predicting the color appearance of unrelated colors[J]. Color Research &amp; Application, 2021, 46 (4) :749-758. 主办单位：WILEY。SCI检索期刊，本文的检索号：000608815900001。</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2021</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Changjun Li*, Kaida Xiao, Ming Ronnier Luo, Michael R.Pointer. An extension to the CAM16 colour appearance model to predict the size effect[J]. Color Research &amp; Application, 2021,46(4): 740-748. 主办单位：WILEY。SCI检索期刊，本文的检索号：000608430000001。</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2020</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2020</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Zhifeng Wang, Yang Xu, Manuel Melgosa, Kaida Xiao, Michael H. Brill, Changjun Li*. The von Kries chromatic adaptation transform and its generalization. Chinese Optics Letters, 2020, 18(3): 033301-1-033301-6. 主办单位：OSA-OPTICAL SOC。SCI检索期刊，本文的检索号：000532306600013。</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2018</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2018</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>; Xiaohui Zhang; Yang Xu; Zhifeng Wang; Manuel Melgosa; JOSÉ JUAN QUESADA-MOLINA; KAIDA XIAO; Changjun Li*; Theoretical consideration on convergence of the fixed-point iteration method in CIE mesopic photometry system MES2, OPTICS EXPRESS, 2018, 26(24): 31351-31362. (期刊论文)</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2017</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2017</span>
+              <span class="pub-type">第一/通讯作者期刊论文</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>; Yang Xu; Zhifeng Wang; Manuel Melgosa; Michael Pointer; Ming Ronnier Luo; Kaida Xiao; Changjun Li*; Improved computation of the adaptation coefficient in the CIE system of mesopic photometry, OPTICS EXPRESS, 2017, 25(15): 18365-18377. (期刊论文)</p>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="pub-block">
+      <div class="pub-block-head">
+        <h3>会议论文</h3>
+        <span>6 篇</span>
+      </div>
+      <div class="pub-timeline">
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2024</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2024</span>
+              <span class="pub-type">会议论文</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Kaida Xiao, Mike Pointer, Changjun Li. CIE Colour Matching Functions and Cone Fundamentals: Problems and Modifications. The 32th Color and Imaging Conference, Montreal, Canada, 28 October- 1 November, 2024. Pages : 8-12</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2023</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">会议论文</span>
+            </div>
+            <p class="pub-citation">Ling Wang, Changjun Li, Manuel Melgosa, Kaida Xiao, <strong>Cheng Gao</strong>*. TESTING COLOUR-DIFFERENCE FORMULAS FROM LMS COLOUR SPACES INSPIRED IN CIELAB, The 30th CIE SESSION, Ljubljana, Slovenia, September 18-20, 2023. Pages:174-175.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2021</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2021</span>
+              <span class="pub-type">会议论文</span>
+              <span class="pub-index">EI</span>
+            </div>
+            <p class="pub-citation">Meiyue Liu, <strong>Cheng Gao</strong>, Changjun Li. Methods for Computing Cone Responses LMS and Cone Fundamental Based Tristimulus Values, The 6th Asia Color Association Conference(ACA), Yogyakarta, Indonesia, November 2- November 3, 2021.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2019</span>
+          <small>3 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2019</span>
+              <span class="pub-type">会议论文</span>
+            </div>
+            <p class="pub-citation"><strong>Cheng Gao</strong>, Zhifeng Wang, Yang Xu, Changjun Li*. CACULATION OF CCT AND DUV BASED ON POLYNOMIAL UP TO THIRD ORDER, The 29th CIE SESSION, Washington D.C., USA, June 16-June 22, 2019. Pages:1147-1153.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2019</span>
+              <span class="pub-type">会议论文</span>
+            </div>
+            <p class="pub-citation">Changjun Li, <strong>Cheng Gao</strong>, Ming Ronnier Luo. MODELLING COLOUR APPEARANCE FOR UNRELATED COLOURS BASED ON CAM16, The 29th CIE SESSION, Washington D.C., USA, June 16-June 22, 2019. Pages:44-48.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2019</span>
+              <span class="pub-type">会议论文</span>
+            </div>
+            <p class="pub-citation">Congcong Zhang, Xiaoxuan Liu, <strong>Cheng Gao</strong>, Zhifeng Wang, Yang Xu, and Changjun Li*. LOCAL ADAPTATION APPROACHFOR CAMERACHARACTERIZATION BASED ONLIGHINESS, The 5th Asia Color Association Conference(ACA), Nagoya, Japan, Nov. 29-Dec. 2, 2019. Pages: 96-101.</p>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+
+    <div class="pub-block">
+      <div class="pub-block-head">
+        <h3>合作论文</h3>
+        <span>10 篇</span>
+      </div>
+      <div class="pub-timeline">
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2023</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2023</span>
+              <span class="pub-type">合作论文</span>
+              <span class="pub-index">SCI / WOS</span>
+            </div>
+            <p class="pub-citation">Cong Lv, Changjun Li, Yang Xu, Hongyan Sun, <strong>Cheng Gao</strong> and Xiaohui Zhang. A New Spectral Compression Method Based on the Minimization of the Color Difference and Root Mean Square Error[J]. Journal of Imaging Science and Technology. 2023, 67(2): 020407</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2022</span>
+          <small>4 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">Xu Y , <strong>Gao C</strong> , Wang Z ,et al.Newton method for computing the adaptation coefficient in the CIE system of mesopic photometry[J].Color Research And Application, 2022, 47(1):49-54.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">Jiang L , Wang H , <strong>Gao C</strong> ,et al.Skin color measurements before and after two weeks of sun exposure[J].Vision Research, 2022, 192:107976.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">董晓文,徐杨,<strong>高程</strong>,等.基于视锥感光空间的光源相关色温计算[J].光学学报, 2022(002):042(2):252-259.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2022</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">姜丹阳，王智峰，<strong>高程</strong>，李长军.具有颜色恒常性的光谱反射率重建[J], 光谱学与光谱分析, 2022, 42 (4): 1044</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2021</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2021</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">Liu M , <strong>Gao C</strong> , Zhang X ,et al.Transformations from cone responses to opponent color spaces[J].Color Research &amp; Application, 2021,47(2):243-251.</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2020</span>
+          <small>3 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2020</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">Xu Y , Zhang C , <strong>Gao C</strong> ,et al.A hybrid adaptation strategy for reconstruction reflectance based on the given tristimulus values[J].Color Research &amp; Application, 2020, 45(4):603-611.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2020</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">赵艳、徐杨、<strong>高程</strong>、李长军.基于多光源打印机特征化逆向算法研究[J].激光与光电子学进展, 2020, 57(15):7.</p>
+          </div>
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2020</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">张肖辉，李雪萍，<strong>高程</strong>，王智峰，徐杨，李长军.液晶显示器（LCD）光谱特征化[J], 光谱学与光谱分析, 2020, 40 (8): 2392</p>
+          </div>
+        </div>
+      </div>
+      <div class="pub-year-block">
+        <div class="pub-year-label">
+          <span>2019</span>
+          <small>1 篇</small>
+        </div>
+        <div class="pub-list">
+          <div class="pub-item">
+            <div class="pub-meta">
+              <span class="pub-year">2019</span>
+              <span class="pub-type">合作论文</span>
+            </div>
+            <p class="pub-citation">Wang Z , <strong>Gao C</strong> , Xu Y ,et al.Further investigation on the modified hyperbolic function in the CAM16 color appearance model[J].Color Research &amp; Application, 2019,44(3):359-366.</p>
+          </div>
+        </div>
+      </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider"></div>
+
+<!-- Equipment -->
+<section id="equipment" class="equip-section">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Laboratory Equipment</div>
+      <h2 class="section-title">仪器设备</h2>
+      <p class="section-desc">实验室配备光谱测量、标准光源、色彩标定、图像采集与显示评价设备，支撑颜色科学与照明工程研究</p>
+    </div>
+    <div class="equip-overview">
+      <div class="equip-stat">
+        <span class="equip-stat-num">12</span>
+        <span class="equip-stat-label">组实拍设备</span>
+      </div>
+      <div class="equip-stat">
+        <span class="equip-stat-num">4</span>
+        <span class="equip-stat-label">类实验平台</span>
+      </div>
+      <div class="equip-stat">
+        <span class="equip-stat-num">3</span>
+        <span class="equip-stat-label">套色彩标准工具</span>
+      </div>
+      <div class="equip-stat">
+        <span class="equip-stat-num">2</span>
+        <span class="equip-stat-label">套标准光源环境</span>
+      </div>
+    </div>
+    <div class="equip-grid">
+      <article class="equip-card featured">
+        <img loading="lazy" decoding="async" src="assets/equipment/spectralight-qc.jpg" alt="X-Rite SpectraLight QC 标准光源箱">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>标准光源</span>
+            <span>视觉评价</span>
+          </div>
+          <h3>X-Rite SpectraLight QC 标准光源箱</h3>
+          <p>提供稳定、可切换的标准照明环境，用于样品比色、色彩一致性观察、显示与印刷材料的视觉评价。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/jeti-spectraval-1501.jpg" alt="JETI spectraval 1501 光谱辐射计">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>光谱测量</span>
+            <span>便携式</span>
+          </div>
+          <h3>JETI spectraval 1501 光谱辐射计</h3>
+          <p>用于测量光源光谱功率分布、照度、色温和色品坐标，为 LED 光源评价与照明实验标定提供数据。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/konica-minolta-cm2600d.jpg" alt="Konica Minolta CM-2600d 分光光度计">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>反射率测量</span>
+            <span>SCI / SCE</span>
+          </div>
+          <h3>Konica Minolta CM-2600d 分光光度计</h3>
+          <p>便携式积分球分光光度计，适合材料表面、皮肤样本与色卡的光谱反射率及颜色参数测量。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/imaging-luminance-meter.jpg" alt="成像亮度与色度测量仪">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>亮度色度</span>
+            <span>分布测量</span>
+          </div>
+          <h3>成像亮度与色度测量仪</h3>
+          <p>用于显示器、光源和照明场景的亮度/色度分布采集，支持均匀性、眩光与视觉舒适度分析。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/standard-light-booth.jpg" alt="多光源标准观察箱">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>标准照明</span>
+            <span>样品观察</span>
+          </div>
+          <h3>多光源标准观察箱</h3>
+          <p>为颜色样本、印刷材料和表面材质提供稳定观察条件，便于进行同色异谱和目视比色实验。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/colorchecker-classic.jpg" alt="X-Rite ColorChecker Classic 标准色卡">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>色彩标定</span>
+            <span>24 色标准</span>
+          </div>
+          <h3>X-Rite ColorChecker Classic 标准色卡</h3>
+          <p>用于相机特征化、拍摄流程校正和颜色再现实验，为图像采集提供可追溯的标准色样参考。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/colorchecker-digital-sg.jpg" alt="X-Rite ColorChecker Digital SG 色卡">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>色彩标定</span>
+            <span>高密度色样</span>
+          </div>
+          <h3>X-Rite ColorChecker Digital SG 色卡</h3>
+          <p>提供更丰富的彩色与灰阶样本，适用于相机、显示器与跨媒体颜色再现实验中的精细标定。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/colorchecker-white-balance.jpg" alt="X-Rite ColorChecker White Balance 白平衡板">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>白平衡</span>
+            <span>中性参考</span>
+          </div>
+          <h3>ColorChecker White Balance 白平衡板</h3>
+          <p>为实验拍摄和现场采集提供中性白平衡参考，减少光源变化对颜色数据的影响。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/munsell-book.jpg" alt="Munsell Book of Color 孟塞尔色彩样本">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>颜色标准</span>
+            <span>视觉比对</span>
+          </div>
+          <h3>Munsell Book of Color 孟塞尔色彩样本</h3>
+          <p>用于色相、明度、彩度的视觉标定与教学演示，支持颜色命名、样本比对和主观评价研究。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/eizo-monitor.jpg" alt="EIZO 专业显示器">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>显示评价</span>
+            <span>颜色再现</span>
+          </div>
+          <h3>专业显示器系统</h3>
+          <p>包括 EIZO、NEC、BenQ 等显示设备，用于显示校准、跨媒体颜色再现和主观视觉评价实验。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/dslr-camera-system.jpg" alt="Nikon 与 Canon 数码单反相机系统">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>图像采集</span>
+            <span>相机表征</span>
+          </div>
+          <h3>Nikon / Canon 数码单反相机系统</h3>
+          <p>用于实验图像采集、颜色样本拍摄和相机表征，配合色卡与标准光源建立稳定采集流程。</p>
+        </div>
+      </article>
+      <article class="equip-card">
+        <img loading="lazy" decoding="async" src="assets/equipment/monochromator-module.jpg" alt="单色仪测量模块">
+        <div class="equip-content">
+          <div class="equip-meta">
+            <span>光学实验</span>
+            <span>单色光</span>
+          </div>
+          <h3>单色仪测量模块</h3>
+          <p>用于窄带光谱与单色光实验，可配合探测器、显示设备和光源系统开展光谱响应测量。</p>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<div class="wave-divider"></div>
+
+<!-- Contact -->
+<section id="contact">
+  <div class="container">
+    <div class="section-header">
+      <div class="section-label">Contact Us</div>
+      <h2 class="section-title">联系我们</h2>
+      <p class="section-desc">欢迎有志于颜色科学与照明工程研究的同学联系咨询</p>
+    </div>
+    <div class="contact-grid">
+      <div class="contact-card">
+        <div class="contact-icon" style="background:rgba(99,179,237,0.12);">🏛️</div>
+        <div>
+          <h4>所属学院</h4>
+          <p>电子与信息工程学院</p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon" style="background:rgba(104,211,145,0.12);">📍</div>
+        <div>
+          <h4>实验室地址</h4>
+          <p>辽宁科技大学博识楼B125</p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon" style="background:rgba(246,173,85,0.12);">📧</div>
+        <div>
+          <h4>电子邮件</h4>
+          <p>794962485@qq.com</p>
+        </div>
+      </div>
+      <div class="contact-card">
+        <div class="contact-icon" style="background:rgba(159,122,234,0.12);">🎓</div>
+        <div>
+          <h4>招生方向</h4>
+          <p>颜色科学 · 光学工程 · 信号处理</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer>
+  <div class="spectrum-footer"></div>
+  <p>© 2026 颜色科学与智慧照明实验室 · 电子与信息工程学院</p>
+  <p style="margin-top:6px;font-size:12px;">Color Science &amp; Intelligent Lighting Laboratory</p>
+</footer>
+
+</body>
+</html>
+
